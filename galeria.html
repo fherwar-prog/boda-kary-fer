@@ -983,6 +983,26 @@ async function subirFotos() {
     await cargarFotos();
   }, 1200);
 }
+
+// ── ACCESO DIRECTO POR QR (mesas) ────────────────────
+// El QR impreso en mesas incluye este parámetro en el link y así
+// se salta la pantalla de PIN y abre directo la carga de fotos.
+// Quien entre con el link normal (sin este parámetro) sigue
+// necesitando el PIN de acceso.
+(function verificarAccesoQR() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('acceso') === 'KF-mesas-2026') {
+    document.getElementById('pinScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    if (CLOUD_NAME === 'TU_CLOUD_NAME') {
+      document.getElementById('configBanner').classList.add('show');
+      cargarFotosDemo();
+    } else {
+      cargarFotos();
+    }
+    abrirUpload();
+  }
+})();
 </script>
 </body>
 </html>
