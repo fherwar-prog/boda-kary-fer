@@ -986,7 +986,7 @@ async function subirFotos() {
 
 // ── ACCESO DIRECTO POR QR (mesas) ────────────────────
 // El QR impreso en mesas incluye este parámetro en el link y así
-// se salta la pantalla de PIN y abre directo la carga de fotos.
+// se salta la pantalla de PIN y entra directo a la galería principal.
 // Quien entre con el link normal (sin este parámetro) sigue
 // necesitando el PIN de acceso.
 (function verificarAccesoQR() {
@@ -1000,7 +1000,6 @@ async function subirFotos() {
     } else {
       cargarFotos();
     }
-    abrirUpload();
   }
 })();
 </script>
