@@ -121,6 +121,17 @@
 
     .pin-error.show { opacity: 1; }
 
+    .pin-note {
+      margin-top: 26px;
+      max-width: 280px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: var(--gray);
+      text-align: center;
+      letter-spacing: 0.01em;
+      padding: 0 20px;
+    }
+
     /* ══ MAIN APP ══ */
     #app { display: none; }
 
@@ -578,6 +589,7 @@
     <button class="pin-key del" onclick="pinDel()">⌫</button>
   </div>
   <p class="pin-error" id="pinError">Código incorrecto, intenta de nuevo</p>
+  <p class="pin-note">La galería estará disponible el día de la boda. Encontrarás el código de acceso en tu mesa.</p>
 </div>
 
 <!-- ══ MAIN APP ════════════════════════════════════════════ -->
@@ -672,7 +684,7 @@
 // ══════════════════════════════════════════════════════
 const CLOUD_NAME    = 'dwelhyxfm';
 const UPLOAD_PRESET = 'boda_galeria';
-const PIN_CORRECTO  = '1234';
+const PIN_CORRECTO  = '5126';
 // ══════════════════════════════════════════════════════
 
 const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
