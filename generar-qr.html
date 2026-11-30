@@ -123,38 +123,51 @@ function generarBoletoPNG(canvasQR, nombre, mesa, habitacion, boletos, respuesta
   ctx.fillStyle = '#18120C';
   ctx.fillRect(0, 0, anchoL, headerH);
 
-  // "BODA" — versalitas pequeñas dorado claro
+  // "BODA" — letras separadas manualmente (letterSpacing no es fiable en canvas)
   ctx.fillStyle = '#D4B48A';
-  ctx.font = '500 9px Inter, Arial, sans-serif';
+  ctx.font = '400 8px Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.letterSpacing = '3px';
-  ctx.fillText('B  O  D  A', anchoL / 2, 20);
-  ctx.letterSpacing = '0px';
+  ctx.fillText('B O D A', anchoL / 2, 18);
 
-  // "Kary & Fer" — serif elegante grande
+  // "Kary & Fer" — medimos cada pieza y las centramos con precisión
+  const fontNombres = '300 26px Georgia, serif';
+  const fontAmp     = '300 22px Georgia, serif';
+  ctx.font = fontNombres;
+  const wKary = ctx.measureText('Kary').width;
+  const wFer  = ctx.measureText('Fer').width;
+  ctx.font = fontAmp;
+  const wAmp  = ctx.measureText(' & ').width;
+
+  const totalW = wKary + wAmp + wFer;
+  let xCursor  = (anchoL - totalW) / 2;
+
+  ctx.font = fontNombres;
   ctx.fillStyle = '#FAF7F2';
-  ctx.font = '300 28px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Kary', anchoL / 2 - 24, 52);
+  ctx.textAlign = 'left';
+  ctx.fillText('Kary', xCursor, 50);
+  xCursor += wKary;
+
+  ctx.font = fontAmp;
   ctx.fillStyle = '#B8966E';
-  ctx.font = '300 24px Georgia, serif';
-  ctx.fillText('&', anchoL / 2, 52);
+  ctx.fillText(' & ', xCursor, 48);
+  xCursor += wAmp;
+
+  ctx.font = fontNombres;
   ctx.fillStyle = '#FAF7F2';
-  ctx.font = '300 28px Georgia, serif';
-  ctx.fillText('Fer', anchoL / 2 + 22, 52);
+  ctx.fillText('Fer', xCursor, 50);
 
   // Línea decorativa dorada
   ctx.strokeStyle = 'rgba(184,150,110,0.4)';
   ctx.lineWidth = 0.8;
   ctx.beginPath();
-  ctx.moveTo(60, 62); ctx.lineTo(anchoL - 60, 62);
+  ctx.moveTo(60, 60); ctx.lineTo(anchoL - 60, 60);
   ctx.stroke();
 
   // Nombre del invitado
   ctx.fillStyle = '#FAF7F2';
-  ctx.font = '500 14px Georgia, serif';
+  ctx.font = '400 13px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(nombre, anchoL / 2, 80);
+  ctx.fillText(nombre, anchoL / 2, 78);
 
   // ── ÁREA QR ──────────────────────────────────────────────────
   const qrX = (anchoL - qrSize) / 2;
@@ -229,27 +242,16 @@ function generarBoletoPNG(canvasQR, nombre, mesa, habitacion, boletos, respuesta
     ctx.textAlign = 'left';
     ctx.fillText(icons[i], padH, cy2 + 3);
 
-    // Etiqueta versalitas
+    // Etiqueta versalitas (sin letterSpacing — no confiable en canvas)
     ctx.fillStyle = '#9A8E84';
-    ctx.font = '600 8.5px Inter, Arial, sans-serif';
-    ctx.letterSpacing = '1.5px';
+    ctx.font = '600 9px Arial, sans-serif';
     ctx.fillText(labels[i], padH + 16, cy2 + 3);
-    ctx.letterSpacing = '0px';
 
     // Valor alineado a la derecha
     ctx.fillStyle = coloresValor[i];
-    if (i === 3) {
-      // Estado: versalitas pequeñas bold
-      ctx.font = '600 9px Inter, Arial, sans-serif';
-      ctx.letterSpacing = '1px';
-    } else {
-      // Resto: serif elegante
-      ctx.font = '500 13px Georgia, serif';
-      ctx.letterSpacing = '0px';
-    }
+    ctx.font = i === 3 ? '600 10px Arial, sans-serif' : '500 13px Georgia, serif';
     ctx.textAlign = 'right';
     ctx.fillText(valores[i], anchoL - padH, cy2 + 4);
-    ctx.letterSpacing = '0px';
   }
 
   // Línea inferior último dato
@@ -265,11 +267,9 @@ function generarBoletoPNG(canvasQR, nombre, mesa, habitacion, boletos, respuesta
   ctx.fillRect(0, lastY, anchoL, footerH);
 
   ctx.fillStyle = 'rgba(184,150,110,0.45)';
-  ctx.font = '400 7.5px Inter, Arial, sans-serif';
+  ctx.font = '400 8px Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.letterSpacing = '2px';
   ctx.fillText('PRESENTAR AL LLEGAR  ·  BODA KARY & FER', anchoL / 2, lastY + footerH / 2 + 3);
-  ctx.letterSpacing = '0px';
 
   // ── BORDE EXTERIOR DORADO ────────────────────────────────────
   ctx.strokeStyle = '#B8966E';
