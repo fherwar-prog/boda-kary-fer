@@ -6,7 +6,7 @@
   <title>💍 Boda Kary & Fer — Generador de QR</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap');
     :root { --gold:#B8966E; --dark:#1A1410; --cream:#FAF7F2; --border:#E8E0D5; --gray:#6B6560; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:'Inter',sans-serif; background:#F0EDE8; color:var(--dark); }
@@ -26,8 +26,7 @@
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px; padding:24px; max-width:1100px; margin:0 auto; }
 
     .qr-card { background:white; border-radius:14px; border:1px solid var(--border); padding:20px; text-align:center; }
-    .qr-card .nombre { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-weight:600; color:var(--dark); margin-bottom:2px; }
-    .qr-card .meta { font-size:0.72rem; color:var(--gray); margin-bottom:12px; }
+    .qr-card .nombre { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-weight:600; color:var(--dark); margin-bottom:12px; }
     .qr-card .qr-wrap { display:flex; justify-content:center; margin-bottom:12px; }
     .qr-card canvas, .qr-card img { border-radius:6px; }
     .qr-card .data-row { display:flex; justify-content:space-between; padding:5px 0; border-top:1px solid var(--border); font-size:0.78rem; }
@@ -59,13 +58,13 @@
 <body>
 
 <header>
-  <h1>💍 Generador de QR</h1>
-  <p>Boda Kary &amp; Fer — Control de accesos</p>
+  <h1>&#9830; Generador de Boletos</h1>
+  <p>Boda Kary &amp; Fer &mdash; Control de accesos</p>
 </header>
 
 <div class="info-box">
-  <strong>📲 Boleto completo:</strong> Cada QR se descarga como imagen con nombre, mesa, habitación, boletos y estado — listo para enviar por WhatsApp.
-  También puedes usar <strong>⬇ Descargar todos</strong> para obtener todos de una vez.
+  <strong>&#9654; Boleto completo:</strong> Cada QR se descarga como imagen con nombre, mesa, habitaci&oacute;n, boletos y estado &mdash; listo para enviar por WhatsApp.
+  Tambi&eacute;n puedes usar <strong>&#8595; Descargar todos</strong> para obtener todos de una vez.
 </div>
 
 <div class="toolbar">
@@ -75,93 +74,121 @@
   </div>
   <label style="cursor:pointer; display:flex; flex-direction:column; gap:4px;">
     <span style="font-size:0.78rem;color:var(--gray);font-weight:600;">Cargar CSV de Google Sheets</span>
-    <button class="btn sec" onclick="document.getElementById('fileInput').click()">📂 Cargar CSV</button>
+    <button class="btn sec" onclick="document.getElementById('fileInput').click()">&#128194; Cargar CSV</button>
     <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="cargarCSV(event)" />
   </label>
-  <button class="btn" onclick="generarQRs()">✨ Generar QR</button>
-  <button class="btn sec" onclick="window.print()">🖨️ Imprimir todos</button>
-  <button class="btn green" id="dlTodosBtn" onclick="descargarTodos()" style="display:none">⬇ Descargar todos</button>
+  <button class="btn" onclick="generarQRs()">&#10022; Generar boletos</button>
+  <button class="btn sec" onclick="window.print()">Imprimir todos</button>
+  <button class="btn green" id="dlTodosBtn" onclick="descargarTodos()" style="display:none">&#8595; Descargar todos</button>
 </div>
 
 <div class="contador" id="contador"></div>
 <div class="grid" id="qrGrid">
   <div class="empty">
-    <p style="font-size:2rem">📱</p>
-    <p style="margin-top:8px">Carga tu CSV de Google Sheets y presiona <strong>Generar QR</strong></p>
+    <p style="font-size:2rem">&#9670;</p>
+    <p style="margin-top:8px">Carga tu CSV de Google Sheets y presiona <strong>Generar boletos</strong></p>
   </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════
-//  Genera imagen PNG con look&feel elegante:
-//  encabezado oscuro/dorado + QR centrado + filas de datos
-// ══════════════════════════════════════════════════════
-function generarBoletoPNG(canvasQR, nombre, grupo, mesa, habitacion, boletos, respuesta) {
-  const escala  = 2;          // retina: todo ×2
-  const anchoL  = 300;        // ancho lógico en px
-  const padH    = 28;         // padding horizontal
-  const headerH = 72;         // encabezado oscuro
-  const qrPad   = 24;         // espacio sobre/bajo el QR
-  const qrSize  = 180;        // tamaño QR
-  const rowH    = 40;         // altura de cada fila de datos
-  const filas   = 4;          // mesa, habitación, boletos, estado
-  const footerH = 0;          // sin pie de página
-  const totalH  = headerH + qrPad + qrSize + qrPad + (rowH * filas);
+// ═══════════════════════════════════════════════════════════════
+//  Genera imagen PNG de alta resolución — estilo boleto elegante
+//  Tipografía serif + iconos ASCII + esquinas ornamentales doradas
+// ═══════════════════════════════════════════════════════════════
+function generarBoletoPNG(canvasQR, nombre, mesa, habitacion, boletos, respuesta) {
+  const ESC = 3;              // ×3 retina para alta resolución
+
+  // Medidas lógicas (px a pantalla normal)
+  const anchoL   = 320;
+  const headerH  = 92;       // encabezado oscuro
+  const qrPadTop = 28;
+  const qrSize   = 200;
+  const qrPadBot = 24;
+  const rowH     = 44;
+  const filas    = 4;
+  const footerH  = 36;
+  const totalH   = headerH + qrPadTop + qrSize + qrPadBot + (rowH * filas) + footerH;
 
   const c   = document.createElement('canvas');
-  c.width   = anchoL * escala;
-  c.height  = totalH * escala;
+  c.width   = anchoL * ESC;
+  c.height  = totalH * ESC;
   const ctx = c.getContext('2d');
-  ctx.scale(escala, escala);
+  ctx.scale(ESC, ESC);
 
-  // ── FONDO CREMA ──
-  ctx.fillStyle = '#FAF7F2';
+  // ── FONDO CREMA ──────────────────────────────────────────────
+  ctx.fillStyle = '#FDFAF6';
   ctx.fillRect(0, 0, anchoL, totalH);
 
-  // ── ENCABEZADO OSCURO ──
-  ctx.fillStyle = '#1A1410';
+  // ── ENCABEZADO OSCURO ────────────────────────────────────────
+  ctx.fillStyle = '#18120C';
   ctx.fillRect(0, 0, anchoL, headerH);
 
-  // Ícono + título dorado
-  ctx.fillStyle = '#B8966E';
-  ctx.font = 'bold 17px Georgia, serif';
+  // "BODA" — versalitas pequeñas dorado claro
+  ctx.fillStyle = '#D4B48A';
+  ctx.font = '500 9px Inter, Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('💍  Boda Kary & Fer', anchoL / 2, 28);
+  ctx.letterSpacing = '3px';
+  ctx.fillText('B  O  D  A', anchoL / 2, 20);
+  ctx.letterSpacing = '0px';
+
+  // "Kary & Fer" — serif elegante grande
+  ctx.fillStyle = '#FAF7F2';
+  ctx.font = '300 28px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Kary', anchoL / 2 - 24, 52);
+  ctx.fillStyle = '#B8966E';
+  ctx.font = '300 24px Georgia, serif';
+  ctx.fillText('&', anchoL / 2, 52);
+  ctx.fillStyle = '#FAF7F2';
+  ctx.font = '300 28px Georgia, serif';
+  ctx.fillText('Fer', anchoL / 2 + 22, 52);
 
   // Línea decorativa dorada
-  ctx.strokeStyle = 'rgba(184,150,110,0.5)';
-  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(184,150,110,0.4)';
+  ctx.lineWidth = 0.8;
   ctx.beginPath();
-  ctx.moveTo(padH, 38); ctx.lineTo(anchoL - padH, 38);
+  ctx.moveTo(60, 62); ctx.lineTo(anchoL - 60, 62);
   ctx.stroke();
 
-  // Nombre del invitado (crema)
+  // Nombre del invitado
   ctx.fillStyle = '#FAF7F2';
-  ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText(nombre, anchoL / 2, 56);
+  ctx.font = '500 14px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(nombre, anchoL / 2, 80);
 
-  // Grupo (gris claro)
-  ctx.fillStyle = '#9A8E84';
-  ctx.font = '11px Arial, sans-serif';
-  ctx.fillText(`Grupo ${grupo}`, anchoL / 2, 70);
-
-  // ── QR CENTRADO ──
+  // ── ÁREA QR ──────────────────────────────────────────────────
   const qrX = (anchoL - qrSize) / 2;
-  const qrY = headerH + qrPad;
+  const qrY = headerH + qrPadTop;
 
-  // Sombra suave detrás del QR
-  ctx.shadowColor = 'rgba(0,0,0,0.10)';
-  ctx.shadowBlur  = 8;
+  // Marco blanco del QR con sombra suave
+  ctx.shadowColor = 'rgba(0,0,0,0.08)';
+  ctx.shadowBlur  = 10;
   ctx.fillStyle   = '#FFFFFF';
-  ctx.beginPath();
-  ctx.roundRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 6);
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
+  ctx.shadowBlur  = 0;
 
+  // QR
   ctx.drawImage(canvasQR, qrX, qrY, qrSize, qrSize);
 
-  // ── FILAS DE DATOS ──
-  const datosY = headerH + qrPad + qrSize + qrPad;
+  // Esquinas ornamentales doradas sobre el marco del QR
+  const cx = qrX - 8, cy = qrY - 8;
+  const cw = qrSize + 16, ch = qrSize + 16;
+  const cLen = 16, cThick = 2;
+  ctx.strokeStyle = '#B8966E';
+  ctx.lineWidth   = cThick;
+
+  // top-left
+  ctx.beginPath(); ctx.moveTo(cx, cy + cLen); ctx.lineTo(cx, cy); ctx.lineTo(cx + cLen, cy); ctx.stroke();
+  // top-right
+  ctx.beginPath(); ctx.moveTo(cx + cw - cLen, cy); ctx.lineTo(cx + cw, cy); ctx.lineTo(cx + cw, cy + cLen); ctx.stroke();
+  // bottom-right
+  ctx.beginPath(); ctx.moveTo(cx + cw, cy + ch - cLen); ctx.lineTo(cx + cw, cy + ch); ctx.lineTo(cx + cw - cLen, cy + ch); ctx.stroke();
+  // bottom-left
+  ctx.beginPath(); ctx.moveTo(cx + cLen, cy + ch); ctx.lineTo(cx, cy + ch); ctx.lineTo(cx, cy + ch - cLen); ctx.stroke();
+
+  // ── FILAS DE DATOS ───────────────────────────────────────────
+  const datosY = headerH + qrPadTop + qrSize + qrPadBot;
+  const padH   = 22;
 
   const mesaTxt = (!mesa || mesa === '0' || mesa.toLowerCase().includes('pendiente') || mesa === 'Por asignar')
     ? 'Por asignar' : mesa;
@@ -169,72 +196,97 @@ function generarBoletoPNG(canvasQR, nombre, grupo, mesa, habitacion, boletos, re
   const bolTxt  = String(boletos || '—');
   const estTxt  = (respuesta || 'PENDIENTE').toUpperCase();
 
-  const filasDatos = [
-    { emoji: '🪑', label: 'Mesa',       valor: mesaTxt, colorValor: '#1A1410' },
-    { emoji: '🏨', label: 'Habitación', valor: habTxt,  colorValor: '#1A1410' },
-    { emoji: '🎟️', label: 'Boletos',    valor: bolTxt,  colorValor: '#1A1410' },
-    { emoji: '✅', label: 'Estado',     valor: estTxt,
-      colorValor: estTxt === 'CONFIRMADO' ? '#2D6A4F' : estTxt === 'DECLINO' ? '#8B2020' : '#8B6500' },
+  // Iconos ASCII correspondientes a cada fila
+  const icons = ['■', '◆', '►', '✦'];
+  const labels = ['MESA', 'HABITACIÓN', 'BOLETOS', 'ESTADO'];
+  const valores = [mesaTxt, habTxt, bolTxt, estTxt];
+  const coloresValor = [
+    '#1A1410',
+    '#1A1410',
+    '#1A1410',
+    estTxt === 'CONFIRMADO' ? '#2A5E42' : estTxt === 'DECLINO' ? '#7A1A1A' : '#7A5A00'
   ];
 
-  filasDatos.forEach((f, i) => {
+  for (let i = 0; i < filas; i++) {
     const fy = datosY + i * rowH;
 
     // Fondo alternado
-    ctx.fillStyle = i % 2 === 0 ? '#F4F1EC' : '#FAF7F2';
+    ctx.fillStyle = i % 2 === 0 ? '#F0EDE8' : '#FDFAF6';
     ctx.fillRect(0, fy, anchoL, rowH);
 
-    // Línea separadora superior
-    ctx.strokeStyle = '#E8E0D5';
-    ctx.lineWidth   = 0.7;
+    // Línea superior
+    ctx.strokeStyle = '#E4DDD5';
+    ctx.lineWidth   = 0.6;
     ctx.beginPath();
     ctx.moveTo(0, fy); ctx.lineTo(anchoL, fy);
     ctx.stroke();
 
-    const cy = fy + rowH / 2;
+    const cy2 = fy + rowH / 2;
 
-    // Emoji
-    ctx.font = '14px Arial';
+    // Icono ASCII dorado
+    ctx.fillStyle = '#B8966E';
+    ctx.font = '700 9px Courier New, monospace';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#1A1410';
-    ctx.fillText(f.emoji, padH, cy + 5);
+    ctx.fillText(icons[i], padH, cy2 + 3);
 
-    // Etiqueta gris
-    ctx.fillStyle = '#6B6560';
-    ctx.font = '11px Arial, sans-serif';
-    ctx.fillText(f.label, padH + 26, cy + 4);
+    // Etiqueta versalitas
+    ctx.fillStyle = '#9A8E84';
+    ctx.font = '600 8.5px Inter, Arial, sans-serif';
+    ctx.letterSpacing = '1.5px';
+    ctx.fillText(labels[i], padH + 16, cy2 + 3);
+    ctx.letterSpacing = '0px';
 
     // Valor alineado a la derecha
-    ctx.fillStyle = f.colorValor;
-    ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.fillStyle = coloresValor[i];
+    if (i === 3) {
+      // Estado: versalitas pequeñas bold
+      ctx.font = '600 9px Inter, Arial, sans-serif';
+      ctx.letterSpacing = '1px';
+    } else {
+      // Resto: serif elegante
+      ctx.font = '500 13px Georgia, serif';
+      ctx.letterSpacing = '0px';
+    }
     ctx.textAlign = 'right';
-    ctx.fillText(f.valor, anchoL - padH, cy + 4);
-  });
+    ctx.fillText(valores[i], anchoL - padH, cy2 + 4);
+    ctx.letterSpacing = '0px';
+  }
 
-  // Línea inferior del último dato
+  // Línea inferior último dato
   const lastY = datosY + filas * rowH;
-  ctx.strokeStyle = '#E8E0D5';
-  ctx.lineWidth   = 0.7;
+  ctx.strokeStyle = '#E4DDD5';
+  ctx.lineWidth   = 0.6;
   ctx.beginPath();
   ctx.moveTo(0, lastY); ctx.lineTo(anchoL, lastY);
   ctx.stroke();
 
-  // ── BORDE EXTERIOR DORADO ──
+  // ── FOOTER OSCURO ────────────────────────────────────────────
+  ctx.fillStyle = '#18120C';
+  ctx.fillRect(0, lastY, anchoL, footerH);
+
+  ctx.fillStyle = 'rgba(184,150,110,0.45)';
+  ctx.font = '400 7.5px Inter, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.letterSpacing = '2px';
+  ctx.fillText('PRESENTAR AL LLEGAR  ·  BODA KARY & FER', anchoL / 2, lastY + footerH / 2 + 3);
+  ctx.letterSpacing = '0px';
+
+  // ── BORDE EXTERIOR DORADO ────────────────────────────────────
   ctx.strokeStyle = '#B8966E';
-  ctx.lineWidth   = 2;
+  ctx.lineWidth   = 1.5;
   ctx.strokeRect(1, 1, anchoL - 2, totalH - 2);
 
   return c;
 }
 
 function descargarCanvas(canvas, nombre) {
-  const link     = document.createElement('a');
-  link.download  = `QR_${nombre.replace(/\s/g, '_')}.png`;
-  link.href      = canvas.toDataURL('image/png');
+  const link    = document.createElement('a');
+  link.download = `Boleto_${nombre.replace(/\s+/g, '_')}.png`;
+  link.href     = canvas.toDataURL('image/png');
   link.click();
 }
 
-// ── Parseo CSV ──────────────────────────────────────────────────────────────
+// ── Parseo CSV ────────────────────────────────────────────────
 function parseCSVLine(line) {
   const result = []; let cur = ''; let inQ = false;
   for (const ch of line) {
@@ -273,11 +325,11 @@ function cargarCSV(event) {
       const rep = miembros.find(m => m['Boletos'] && m['Boletos'] !== '') || miembros[0];
       datosActuales.push({
         grupo,
-        nombre:     rep['Nombre Corto'] || rep['Nombre Invitado'] || `Grupo ${grupo}`,
-        boletos:    rep['Boletos']       || miembros.length,
-        habitacion: rep['Habitación']    || rep['Habitacion'] || '',
+        nombre:     rep['Nombre Corto']    || rep['Nombre Invitado'] || `Invitado ${grupo}`,
+        boletos:    rep['Boletos']          || miembros.length,
+        habitacion: rep['Habitación'] || rep['Habitacion'] || '',
         mesa:       rep['Número de Mesa'] || rep['Numero de Mesa'] || 'Por asignar',
-        respuesta:  rep['Respuesta']     || ''
+        respuesta:  rep['Respuesta']        || ''
       });
     }
     generarQRs();
@@ -292,13 +344,13 @@ function generarQRs() {
   Object.keys(canvasMap).forEach(k => delete canvasMap[k]);
 
   if (!datosActuales.length) {
-    grid.innerHTML = '<div class="empty"><p style="font-size:2rem">📂</p><p style="margin-top:8px">Carga primero un CSV con el botón de arriba</p></div>';
+    grid.innerHTML = '<div class="empty"><p style="font-size:2rem">&#9670;</p><p style="margin-top:8px">Carga primero un CSV con el bot&oacute;n de arriba</p></div>';
     return;
   }
 
-  if (!baseUrl) { alert('⚠️ Ingresa la URL de tu app en GitHub Pages.'); return; }
+  if (!baseUrl) { alert('Ingresa la URL de tu app en GitHub Pages.'); return; }
 
-  document.getElementById('contador').textContent = `${datosActuales.length} invitados / grupos`;
+  document.getElementById('contador').textContent = `${datosActuales.length} invitados`;
   document.getElementById('dlTodosBtn').style.display = 'flex';
 
   datosActuales.forEach(inv => {
@@ -310,13 +362,12 @@ function generarQRs() {
 
     card.innerHTML = `
       <div class="nombre">${inv.nombre}</div>
-      <div class="meta">Grupo ${inv.grupo}</div>
       <div class="qr-wrap" id="${qrDivId}"></div>
-      <div class="data-row"><span class="dk">🪑 Mesa</span><span class="dv">${mesaTxt}</span></div>
-      <div class="data-row"><span class="dk">🏨 Habitación</span><span class="dv">${inv.habitacion || '—'}</span></div>
-      <div class="data-row"><span class="dk">🎟️ Boletos</span><span class="dv">${inv.boletos}</span></div>
-      <div class="data-row"><span class="dk">✅ Estado</span><span class="dv">${inv.respuesta || '—'}</span></div>
-      <button class="dl-btn" id="dlbtn-${inv.grupo}">⏳ Preparando…</button>
+      <div class="data-row"><span class="dk">&#9632; Mesa</span><span class="dv">${mesaTxt}</span></div>
+      <div class="data-row"><span class="dk">&#9670; Habitaci&oacute;n</span><span class="dv">${inv.habitacion || '&mdash;'}</span></div>
+      <div class="data-row"><span class="dk">&#9654; Boletos</span><span class="dv">${inv.boletos}</span></div>
+      <div class="data-row"><span class="dk">&#10022; Estado</span><span class="dv">${inv.respuesta || '&mdash;'}</span></div>
+      <button class="dl-btn" id="dlbtn-${inv.grupo}">&#9711; Preparando&hellip;</button>
     `;
     grid.appendChild(card);
 
@@ -331,30 +382,25 @@ function generarQRs() {
       if (!qrCanvas) return;
 
       const boleto = generarBoletoPNG(
-        qrCanvas,
-        inv.nombre,
-        inv.grupo,
-        inv.mesa,
-        inv.habitacion,
-        inv.boletos,
-        inv.respuesta
+        qrCanvas, inv.nombre, inv.mesa,
+        inv.habitacion, inv.boletos, inv.respuesta
       );
 
       canvasMap[inv.grupo] = { canvas: boleto, nombre: inv.nombre };
 
-      const btn    = document.getElementById(`dlbtn-${inv.grupo}`);
-      btn.textContent = `⬇ Descargar boleto de ${inv.nombre}`;
-      btn.onclick  = () => descargarCanvas(boleto, inv.nombre);
+      const btn       = document.getElementById(`dlbtn-${inv.grupo}`);
+      btn.textContent = `↓ Descargar boleto de ${inv.nombre}`;
+      btn.onclick     = () => descargarCanvas(boleto, inv.nombre);
     }, 500);
   });
 }
 
 async function descargarTodos() {
   const claves = Object.keys(canvasMap);
-  if (!claves.length) { alert('Primero genera los QR.'); return; }
+  if (!claves.length) { alert('Primero genera los boletos.'); return; }
 
   const btn      = document.getElementById('dlTodosBtn');
-  btn.textContent = '⏳ Descargando…';
+  btn.textContent = 'Descargando…';
   btn.disabled   = true;
 
   for (let i = 0; i < claves.length; i++) {
@@ -363,8 +409,8 @@ async function descargarTodos() {
     await new Promise(r => setTimeout(r, 350));
   }
 
-  btn.textContent = `✅ ¡Listos! ${claves.length} boletos`;
-  setTimeout(() => { btn.textContent = '⬇ Descargar todos'; btn.disabled = false; }, 3000);
+  btn.textContent = `✓ Listos! ${claves.length} boletos`;
+  setTimeout(() => { btn.textContent = '↓ Descargar todos'; btn.disabled = false; }, 3000);
 }
 </script>
 </body>
