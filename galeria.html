@@ -567,12 +567,16 @@
   <div class="pin-deco"></div>
   <h1 class="pin-title">Kary &amp; Fer</h1>
   <p class="pin-subtitle">Galería de recuerdos</p>
-  <p class="pin-label">Ingresa el código del evento</p>
+  <p class="pin-label">Ingresa la contraseña</p>
   <div class="pin-dots">
     <div class="pin-dot" id="d0"></div>
     <div class="pin-dot" id="d1"></div>
     <div class="pin-dot" id="d2"></div>
     <div class="pin-dot" id="d3"></div>
+    <div class="pin-dot" id="d4"></div>
+    <div class="pin-dot" id="d5"></div>
+    <div class="pin-dot" id="d6"></div>
+    <div class="pin-dot" id="d7"></div>
   </div>
   <div class="pin-pad">
     <button class="pin-key" onclick="pinKey('1')">1</button>
@@ -588,8 +592,8 @@
     <button class="pin-key" onclick="pinKey('0')">0</button>
     <button class="pin-key del" onclick="pinDel()">⌫</button>
   </div>
-  <p class="pin-error" id="pinError">Código incorrecto, intenta de nuevo</p>
-  <p class="pin-note">La galería estará disponible el día de la boda. Encontrarás el código de acceso en tu mesa.</p>
+  <p class="pin-error" id="pinError">Contraseña incorrecta, intenta de nuevo</p>
+  <p class="pin-note">Galería privada. Solicita la contraseña a Kary o Fer.</p>
 </div>
 
 <!-- ══ MAIN APP ════════════════════════════════════════════ -->
@@ -684,7 +688,7 @@
 // ══════════════════════════════════════════════════════
 const CLOUD_NAME    = 'dwelhyxfm';
 const UPLOAD_PRESET = 'boda_galeria';
-const PIN_CORRECTO  = '5126';
+const PIN_CORRECTO  = '43405709';
 // ══════════════════════════════════════════════════════
 
 const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
@@ -694,10 +698,10 @@ const GALLERY_TAG    = 'boda_kary_fer';
 let pinActual = '';
 
 function pinKey(k) {
-  if (pinActual.length >= 4) return;
+  if (pinActual.length >= PIN_CORRECTO.length) return;
   pinActual += k;
   document.getElementById(`d${pinActual.length - 1}`).classList.add('filled');
-  if (pinActual.length === 4) validarPin();
+  if (pinActual.length === PIN_CORRECTO.length) validarPin();
 }
 
 function pinDel() {
@@ -724,7 +728,7 @@ function validarPin() {
   } else {
     document.getElementById('pinError').classList.add('show');
     // Shake animation
-    [0,1,2,3].forEach(i => document.getElementById(`d${i}`).classList.remove('filled'));
+    document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('filled'));
     pinActual = '';
     setTimeout(() => document.getElementById('pinError').classList.remove('show'), 3000);
   }
@@ -983,25 +987,6 @@ async function subirFotos() {
     await cargarFotos();
   }, 1200);
 }
-
-// ── ACCESO DIRECTO POR QR (mesas) ────────────────────
-// El QR impreso en mesas incluye este parámetro en el link y así
-// se salta la pantalla de PIN y entra directo a la galería principal.
-// Quien entre con el link normal (sin este parámetro) sigue
-// necesitando el PIN de acceso.
-(function verificarAccesoQR() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('acceso') === 'KF-mesas-2026') {
-    document.getElementById('pinScreen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    if (CLOUD_NAME === 'TU_CLOUD_NAME') {
-      document.getElementById('configBanner').classList.add('show');
-      cargarFotosDemo();
-    } else {
-      cargarFotos();
-    }
-  }
-})();
 </script>
 </body>
 </html>
